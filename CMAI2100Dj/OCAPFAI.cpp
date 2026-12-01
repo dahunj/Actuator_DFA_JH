@@ -343,11 +343,11 @@ void OCAPFAI::Display_Grid(int nDp, int nIx)
 	m_grdData.Set_CellFont(nDp, 3, str, 10, FALSE);
 	m_grdData.Set_CellText(nDp, 3, str);
 
-	str.Format(_T("%d"), gCap.nGoodCount[nIx] + gCap.nROSNGCount[nIx] + gCap.nROSRfCount[nIx]);
+	str.Format(_T("%d"), gCap.nGoodCount[nIx] );
 	m_grdData.Set_CellFont(nDp, 4, str, 10, FALSE);
 	m_grdData.Set_CellText(nDp, 4, str);
 
-	str.Format(_T("%d"), gCap.nGoodCount[nIx]);
+	str.Format(_T("%d"), gCap.nTotCount[nIx] - gCap.nROSNGCount[nIx] - gCap.nROSRfCount[nIx] );
 	m_grdData.Set_CellFont(nDp, 5, str, 10, FALSE);
 	m_grdData.Set_CellText(nDp, 5, str);
 

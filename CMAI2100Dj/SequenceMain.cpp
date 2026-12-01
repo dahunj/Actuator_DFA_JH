@@ -1616,7 +1616,7 @@ void CSequenceMain::Set_ROSDone(int nPNo, int nPortNo, int nTrayNo)
 				{
 					gData.InfoUnloadPick[nPNo-1][i] = 2;	//ROS_OK
 				}
-				else
+				else    
 				{
 					gData.InfoUnloadPick[nPNo-1][i] = 4;	//ROS_Marginal
 				}					
@@ -9335,7 +9335,8 @@ BOOL CSequenceMain::Run_UnloadPicker1()
 			gData.nPortNo_GoodTray[n1NSNo-7] = gData.nPortNo_UnloadPicker[n1No-1];
 			gData.sLotID_GoodTray[2]  = gData.sLotID_GoodTray[n1NSNo-7];
 
-			for(int i=0; i<gData.nUnloadPick1DownCnt; i++) {
+			for(int i=0; i<gData.nUnloadPick1DownCnt; i++) 
+			{
 				gLot.nGoodCount[n1UP]++;	gLot.nTrayPutCnt[n1UP][0]++;
 				gData.InfoGoodTray[n1PosY-1][n1PosX-1+i] = gData.InfoUnloadPick[n1No-1][n1ModuleNo-1+i];
 				gData.InfoUnloadPick[n1No-1][n1ModuleNo-1+i] = 0;

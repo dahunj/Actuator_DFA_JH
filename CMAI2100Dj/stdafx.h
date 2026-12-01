@@ -465,6 +465,7 @@ typedef struct {
 	CString		sLotID_Cosmetic[50][8];		//LotID
 	int			nTotCount_Cosmetic[50];		//투입-Module수
 	int			nGoodCount_Cosmetic[50];		//양품수
+	
 	int			nROSNGCount_Cosmetic[50];	//ROS-NG수
 	int			nROSRfCount_Cosmetic[50];	//ROS-Repaier수
 	int			nBCRCount_Cosmetic[50];		//Barcode[NG수

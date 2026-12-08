@@ -2051,7 +2051,8 @@ BOOL CSequenceMain::Set_LotStart(CString sLotID, int nPortNo)
 
 	g_dlgWork.Set_EnableSlot(nPortNo, FALSE);
 
-	gLot.nUnitNgCount[nNo] = 0;
+	gLot.nFAISpecialNgCnt[nNo] = 0;
+	gLot.nCosmeticNgCnt[nNo] = 0;
 
 	return TRUE;
 }
@@ -2139,7 +2140,8 @@ void CSequenceMain::Set_LotEnd(CString sLotID, int nPortNo, CString sMZID, CStri
 	else			  { sGoodMZID = m_sLastMZID;	sGoodCarID = m_sLastCarID; }
 //	g_objMesAgent.Set_LotEnd(gLot.sLotID[nNo], sGoodMZID, sGoodCarID, gLot.sRecipeName[nNo], gLot.nCmCount[nNo], gLot.nGoodCount[nNo], gLot.nNgCount[nNo]+gLot.nSkipCount[nNo]);
 	
-	g_objMesAgent.Set_UnitMaterialCount(gLot.nCmCount[nNo], nPortNo, gLot.nCmCount[nNo], gLot.nGoodCount[nNo], gLot.nUnitNgCount[nNo]);
+	
+	g_objMesAgent.Set_UnitMaterialCount(gLot.nCmCount[nNo], nPortNo, gLot.nCmCount[nNo], gLot.nGoodCount[nNo]+ gLot.nCosmeticNgCnt[nNo], gLot.nFAISpecialNgCnt[nNo]);
 	g_objMesAgent.Set_LotEnd(gLot.sLotID[nNo], gLot.sMZID_GD[nNo], gLot.sCarID_GD[nNo], gLot.sRecipeName[nNo], gLot.nCmCount[nNo], gLot.nGoodCount[nNo], gLot.nNgCount[nNo]+gLot.nSkipCount[nNo]);
 	g_objInspector.Set_LotEnd(INSPECTOR_ALL, gLot.sLotID[nNo], nPortNo);
 	g_objDispatcher.Set_LotEnd(nPortNo);
@@ -9182,8 +9184,16 @@ BOOL CSequenceMain::Run_UnloadPicker1()
 				|| gData.InfoUnloadPick[n1No-1][n1ModuleNo-1] == 9 
 				|| (gData.InfoUnloadPick[n1No-1][n1ModuleNo-1] == 5 && gLot.nSpecialNG[n1UP][n1UT][n1UM+n1ModuleNo-1] == 1))
 			{
-				gLot.nUnitNgCount[n1UP]++;
+				gLot.nFAISpecialNgCnt[n1UP]++;
 			}			
+			//Cosmetic NG
+			if(gData.InfoUnloadPick[n1No-1][n1ModuleNo-1] == 4 
+				|| gData.InfoUnloadPick[n1No-1][n1ModuleNo-1] == 5 
+				|| gData.InfoUnloadPick[n1No-1][n1ModuleNo-1] == 6 
+				)
+			{
+				gLot.nCosmeticNgCnt[n1UP]++;
+			}		
 
 			gLot.nNgCount[n1UP]++; gLot.nTrayPutCnt[n1UP][1]++;
 			if (Check_EmptyNGTray()) gLot.nOutTrayCnt[n1UP][1]++;
@@ -9340,7 +9350,7 @@ BOOL CSequenceMain::Run_UnloadPicker1()
 				gLot.nGoodCount[n1UP]++;	gLot.nTrayPutCnt[n1UP][0]++;
 				gData.InfoGoodTray[n1PosY-1][n1PosX-1+i] = gData.InfoUnloadPick[n1No-1][n1ModuleNo-1+i];
 				gData.InfoUnloadPick[n1No-1][n1ModuleNo-1+i] = 0;
-
+				
 				gLot.nHistory[n1UP][n1UT][n1UM+n1ModuleNo-1+i][5] = 1;
 				gLot.nHistory[n1UP][n1UT][n1UM+n1ModuleNo-1+i][7] = (n1PosY-1) * 4 + n1PosX + i;
 				gLot.nHistory[n1UP][n1UT][n1UM+n1ModuleNo-1+i][8] = n1NSNo-6;
@@ -9717,8 +9727,17 @@ BOOL CSequenceMain::Run_UnloadPicker2()
 				|| gData.InfoUnloadPick[n2No-1][n2ModuleNo-1] == 9 
 				|| (gData.InfoUnloadPick[n2No-1][n2ModuleNo-1] == 5 && gLot.nSpecialNG[n2UP][n2UT][n2UM+n2ModuleNo-1] == 1))
 			{
-				gLot.nUnitNgCount[n2UP]++;
+				gLot.nFAISpecialNgCnt[n2UP]++;
 			}			
+			//Cosmetic NG
+			if(gData.InfoUnloadPick[n2No-1][n2ModuleNo-1] == 4 
+				|| gData.InfoUnloadPick[n2No-1][n2ModuleNo-1] == 5 
+				|| gData.InfoUnloadPick[n2No-1][n2ModuleNo-1] == 6 
+				)
+			{
+				gLot.nCosmeticNgCnt[n2UP]++;
+			}		
+
 
 			gLot.nNgCount[n2UP]++;	gLot.nTrayPutCnt[n2UP][1]++;
 			if (Check_EmptyNGTray()) gLot.nOutTrayCnt[n2UP][1]++;
@@ -9873,7 +9892,7 @@ BOOL CSequenceMain::Run_UnloadPicker2()
 				gLot.nGoodCount[n2UP]++;	gLot.nTrayPutCnt[n2UP][0]++;
 				gData.InfoGoodTray[n2PosY-1][n2PosX-1+i] = gData.InfoUnloadPick[n2No-1][n2ModuleNo-1+i];
 				gData.InfoUnloadPick[n2No-1][n2ModuleNo-1+i] = 0;
-
+				
 				gLot.nHistory[n2UP][n2UT][n2UM+n2ModuleNo-1+i][5] = 1;
 				gLot.nHistory[n2UP][n2UT][n2UM+n2ModuleNo-1+i][7] = (n2PosY-1) * 4 + n2PosX + i;
 				gLot.nHistory[n2UP][n2UT][n2UM+n2ModuleNo-1+i][8] = n2NSNo-6;

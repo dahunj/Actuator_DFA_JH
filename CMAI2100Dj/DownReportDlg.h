@@ -54,6 +54,7 @@ public:
 	afx_msg void OnCbnSelchangeCboDownactiondetail();
 	afx_msg void OnBnClickedBtnReport();
 
+	afx_msg void OnEnChangeEdtActionDetail();
 };
 
 extern CDownReportDlg g_dlgDownReport;

@@ -291,6 +291,7 @@ typedef struct {
 	int		nNgCount[30];
 	int		nFAISpecialNgCnt[30];
 	int		nCosmeticNgCnt[30];
+	int		nCosmeticNgInNgTrayCnt[30];
 	
 	int		nSkipCount[30];
 	int		nJudge_I[30][10][40][6];	//2:G, 3:NG,     5:BAR_NOREAD, 6:MES_NG, 7:FAI치수불량

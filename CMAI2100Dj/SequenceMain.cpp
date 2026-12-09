@@ -22,6 +22,19 @@
 
 CSequenceMain g_objSequenceMain;
 
+static bool IsFinalCosmeticNg(int port, int tray, int module, const EQUIP_DATA& equipData)
+{
+	const int inspectJudge = gLot.nJudge_I[port][tray][module][0];
+	const bool isCosmeticNg = inspectJudge == 4 ||
+		(inspectJudge == 5 && gLot.nSpecialNG[port][tray][module] != 1) ||
+		inspectJudge == 6;
+	const bool useRosResult = equipData.bUseROS && !equipData.bUsePassGood &&
+		!gData.bUseDryRun && !gData.bCycleStop;
+	const bool isRosGood = useRosResult && gLot.nJudge_R[port][tray][module] == 2;
+
+	return isCosmeticNg && !isRosGood;
+}
+
 ///////////////////////////////////////////////////////////////////////////////
 
 CSequenceMain::CSequenceMain()
@@ -2053,6 +2066,7 @@ BOOL CSequenceMain::Set_LotStart(CString sLotID, int nPortNo)
 
 	gLot.nFAISpecialNgCnt[nNo] = 0;
 	gLot.nCosmeticNgCnt[nNo] = 0;
+	gLot.nCosmeticNgInNgTrayCnt[nNo] = 0;
 
 	return TRUE;
 }
@@ -2141,7 +2155,7 @@ void CSequenceMain::Set_LotEnd(CString sLotID, int nPortNo, CString sMZID, CStri
 //	g_objMesAgent.Set_LotEnd(gLot.sLotID[nNo], sGoodMZID, sGoodCarID, gLot.sRecipeName[nNo], gLot.nCmCount[nNo], gLot.nGoodCount[nNo], gLot.nNgCount[nNo]+gLot.nSkipCount[nNo]);
 	
 	
-	g_objMesAgent.Set_UnitMaterialCount(gLot.nCmCount[nNo], nPortNo, gLot.nCmCount[nNo], gLot.nGoodCount[nNo]+ gLot.nCosmeticNgCnt[nNo], gLot.nFAISpecialNgCnt[nNo]);
+	g_objMesAgent.Set_UnitMaterialCount(gLot.nCmCount[nNo], nPortNo, gLot.nCmCount[nNo], gLot.nGoodCount[nNo] + gLot.nCosmeticNgInNgTrayCnt[nNo], gLot.nFAISpecialNgCnt[nNo]);
 	g_objMesAgent.Set_LotEnd(gLot.sLotID[nNo], gLot.sMZID_GD[nNo], gLot.sCarID_GD[nNo], gLot.sRecipeName[nNo], gLot.nCmCount[nNo], gLot.nGoodCount[nNo], gLot.nNgCount[nNo]+gLot.nSkipCount[nNo]);
 	g_objInspector.Set_LotEnd(INSPECTOR_ALL, gLot.sLotID[nNo], nPortNo);
 	g_objDispatcher.Set_LotEnd(nPortNo);
@@ -9186,14 +9200,10 @@ BOOL CSequenceMain::Run_UnloadPicker1()
 			{
 				gLot.nFAISpecialNgCnt[n1UP]++;
 			}			
-			//Cosmetic NG
-			if(gData.InfoUnloadPick[n1No-1][n1ModuleNo-1] == 4 
-				|| gData.InfoUnloadPick[n1No-1][n1ModuleNo-1] == 5 
-				|| gData.InfoUnloadPick[n1No-1][n1ModuleNo-1] == 6 
-				)
-			{
-				gLot.nCosmeticNgCnt[n1UP]++;
-			}		
+			if (IsFinalCosmeticNg(n1UP, n1UT, n1UM + n1ModuleNo - 1, *m_pEquipData)) {
+				++gLot.nCosmeticNgCnt[n1UP];
+				++gLot.nCosmeticNgInNgTrayCnt[n1UP];
+			}
 
 			gLot.nNgCount[n1UP]++; gLot.nTrayPutCnt[n1UP][1]++;
 			if (Check_EmptyNGTray()) gLot.nOutTrayCnt[n1UP][1]++;
@@ -9348,6 +9358,9 @@ BOOL CSequenceMain::Run_UnloadPicker1()
 			for(int i=0; i<gData.nUnloadPick1DownCnt; i++) 
 			{
 				gLot.nGoodCount[n1UP]++;	gLot.nTrayPutCnt[n1UP][0]++;
+				if (IsFinalCosmeticNg(n1UP, n1UT, n1UM + n1ModuleNo - 1 + i, *m_pEquipData)) {
+					++gLot.nCosmeticNgCnt[n1UP];
+				}
 				gData.InfoGoodTray[n1PosY-1][n1PosX-1+i] = gData.InfoUnloadPick[n1No-1][n1ModuleNo-1+i];
 				gData.InfoUnloadPick[n1No-1][n1ModuleNo-1+i] = 0;
 				
@@ -9729,14 +9742,10 @@ BOOL CSequenceMain::Run_UnloadPicker2()
 			{
 				gLot.nFAISpecialNgCnt[n2UP]++;
 			}			
-			//Cosmetic NG
-			if(gData.InfoUnloadPick[n2No-1][n2ModuleNo-1] == 4 
-				|| gData.InfoUnloadPick[n2No-1][n2ModuleNo-1] == 5 
-				|| gData.InfoUnloadPick[n2No-1][n2ModuleNo-1] == 6 
-				)
-			{
-				gLot.nCosmeticNgCnt[n2UP]++;
-			}		
+			if (IsFinalCosmeticNg(n2UP, n2UT, n2UM + n2ModuleNo - 1, *m_pEquipData)) {
+				++gLot.nCosmeticNgCnt[n2UP];
+				++gLot.nCosmeticNgInNgTrayCnt[n2UP];
+			}
 
 
 			gLot.nNgCount[n2UP]++;	gLot.nTrayPutCnt[n2UP][1]++;
@@ -9890,6 +9899,9 @@ BOOL CSequenceMain::Run_UnloadPicker2()
 
 			for(int i=0; i<gData.nUnloadPick2DownCnt; i++) {
 				gLot.nGoodCount[n2UP]++;	gLot.nTrayPutCnt[n2UP][0]++;
+				if (IsFinalCosmeticNg(n2UP, n2UT, n2UM + n2ModuleNo - 1 + i, *m_pEquipData)) {
+					++gLot.nCosmeticNgCnt[n2UP];
+				}
 				gData.InfoGoodTray[n2PosY-1][n2PosX-1+i] = gData.InfoUnloadPick[n2No-1][n2ModuleNo-1+i];
 				gData.InfoUnloadPick[n2No-1][n2ModuleNo-1+i] = 0;
 				

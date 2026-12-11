@@ -29,7 +29,10 @@ public:
 	void Terminate();
 
 	BOOL Is_Connected() { return m_bConnected; }
-	CString Get_BarcodeLot(int nNo) { return m_strBarcode[nNo-1]; }
+	CString& Get_BarcodeLot(int nNo) 
+	{ 
+		return m_strBarcode[nNo-1];
+	}
 
 	BOOL Set_Trigger(int nNo, BOOL bOn);
 };

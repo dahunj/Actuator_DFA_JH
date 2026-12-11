@@ -12766,7 +12766,7 @@ BOOL CSequenceMain::Run_GDMZElevator()
 BOOL CSequenceMain::Run_LD1FConveyor()
 {
 	static int nMZExit = 0;
-	static CString sMZID;
+	
 
 	switch (m_nLD1FConveyorCase) {
 	case 0:	// Wait
@@ -12806,7 +12806,7 @@ BOOL CSequenceMain::Run_LD1FConveyor()
 		}
 		break;
 	case 4:
-		if (m_pDX16->iLDVC1FStop && m_nLDMZElevatorCase == 0) {
+		if (m_pDX16->iLDVC1FStop && m_pDX16->iLDCV1FCnt1 && m_nLDMZElevatorCase == 0) {
 			m_nBarRetry2 = 0;
 			m_nLD1FConveyorCase++; m_tLD1FConveyorLoop.Set_LoopTime(5000);
 		} else {
@@ -12814,27 +12814,29 @@ BOOL CSequenceMain::Run_LD1FConveyor()
 		}
 		break;
 	case 5:	//Barcode Read
+		
 			if (m_pEquipData->bUseMZIDLoad) {
 				g_objBarcodeLot_Cognex.Set_Trigger(2, TRUE);	//1F
 				m_nLD1FConveyorCase++; m_tLD1FConveyorLoop.Set_LoopTime(5000);
 			} else {
-				gLot.nMZCountGD++;
+				CString sMZID;
+				gLot.nMZCountGD++;	
 				sMZID.Format("MZID%02d-LOAD", gLot.nMZCountGD);
 				m_nLD1FConveyorCase = 7; m_tLD1FConveyorLoop.Set_LoopTime(5000);
 			}
 		break;
-	case 6:	//Barcode Read End
-			sMZID = g_objBarcodeLot_Cognex.Get_BarcodeLot(2);	//1F
-			if (sMZID.GetLength() > 2) {
-				g_objLogFile.Save_RFBarData(0, sMZID);
+	case 6:	//Barcode Read End			 	
+			m_sBarcode = g_objBarcodeLot_Cognex.Get_BarcodeLot(2);//1F
+			if (m_sBarcode.GetLength() > 2) {
+				g_objLogFile.Save_RFBarData(0, m_sBarcode);
 				m_nLD1FConveyorCase++; m_tLD1FConveyorLoop.Set_LoopTime(5000);
 			}
 		break;
-	case 7:
+	case 7:		
 //		if (gData.bCycleStop == FALSE && gData.nCVJobSeq[0] == gData.nCVJobSeq[1] m_nMZTransferCase == 0) {
 		if (gData.bCycleStop == FALSE && m_nLDMZElevatorCase == 0 && m_nMZTransferCase == 0 && !m_pDX15->iLDMZCarrierExist && !m_pDX20->iMZTransExist && (gData.nCVJobSeq[0] == 0 || gData.nCVJobSeq[1] > 0)) {
-			if (sMZID.GetLength() > 2) {
-				gData.sMZID[0] = sMZID;
+			if (m_sBarcode.GetLength() > 2) {
+				gData.sMZID[0] = m_sBarcode;
 				m_nLD1FConveyorCase++; m_tLD1FConveyorLoop.Set_LoopTime(5000);
 			}
 		} else {

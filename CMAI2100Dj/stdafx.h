@@ -511,6 +511,8 @@ typedef struct
 	CString			sDownStartTime;
 	CString			sDownEndTime;
 
+	int				nCurrStatus;
+
 } GLOVAL_DOWN;
 
 

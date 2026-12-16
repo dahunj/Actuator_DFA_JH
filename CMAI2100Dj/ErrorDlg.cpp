@@ -203,7 +203,7 @@ void CErrorDlg::OnShowWindow(BOOL bShow, UINT nStatus)
 		if (m_nErrNo == 9011 || m_nErrNo == 9012 || m_nErrNo == 9013) strErrPick.Format(" #==> MGZID[%s] Code[%s] #   Text[%s]", gMes.sHostCancelMGZID, gMes.sHostCancelCode, gMes.sHostCancelText);
 		if (m_nErrNo == 9015 || m_nErrNo == 9016 || m_nErrNo == 9017) strErrPick.Format(" #==> CarierID[%s] Code[%s] #   Text[%s]", gMes.sHostCancelTrayID, gMes.sHostCancelCode, gMes.sHostCancelText);
 		if (m_nErrNo == 9180) strErrPick.Format(" #[%s]비전 PC에서 Groval Align Fail이 발생하였습니다.#제품 Loading 상태를 확인해 주세요.", gAlm.sAlmLotID[1]);
-		if (m_nErrNo == 9181) strErrPick.Format(" #==> [%s] 불양률이 [%0.1f%%] 발생했습니다. (설정: %0.1f%%). 연속 %d회 발생되었습니다.#      DFA공정에 내용전달 해주세요.#      [%s]",
+		if (m_nErrNo == 9181) strErrPick.Format(" #==> [%s] 불양률이 [%0.1f%%] 발생했습니다. (설정: %0.1f%%). 연속 %d회 발생되었습니다.#",
 														gCap.sAlmFAIName[gCap.nAlmIdx], gCap.dAlmDefect[gCap.nAlmIdx], gCap.dAlmThreshold[gCap.nAlmIdx], gCap.nAlmCount[gCap.nAlmIdx]);
 		if (m_nErrNo == 9182) strErrPick.Format(" #==> [%s] 불양률이 [%0.1f%%] 발생했습니다. (설정: %0.1f%%). 연속 %d회 발생되었습니다.#",
 														gCap.sAlmFAIName[gCap.nAlmIdx], gCap.dAlmDefect[gCap.nAlmIdx], gCap.dAlmThreshold[gCap.nAlmIdx], gCap.nAlmCount[gCap.nAlmIdx]);

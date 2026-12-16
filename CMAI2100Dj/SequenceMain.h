@@ -253,7 +253,6 @@ private:
 	void Set_AlignToStage(int nPortNo);
 
 public:
-	CString m_sBarcode[5];
 	double	m_dBtmZ, m_dTop1Z, m_dTop2Z;
 
 

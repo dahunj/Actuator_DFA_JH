@@ -14,14 +14,3 @@ struct eVision
 	};
 };
 
-
-struct eBarcode
-{
-	enum eName
-	{
-		Load2F = 1,
-		Load1F = 2,
-		Unload2F = 3,
-		Unload1F = 4,
-	};
-};

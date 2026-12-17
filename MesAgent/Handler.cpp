@@ -531,6 +531,13 @@ void CHandler::Set_DownActionCode(map<CString, CString>& data)
 	Send_Command(strSend);
 }
 
+void CHandler::Set_DownStartTime(CString sTime)
+{
+	CString strSend;
+	strSend.Format("TIME,DOWNSTART,%s", sTime);
+	Send_Command(strSend);
+}
+
 ///////////////////////////////////////////////////////////////////////////////
 
 void CHandler::Send_Command(CString sSend)

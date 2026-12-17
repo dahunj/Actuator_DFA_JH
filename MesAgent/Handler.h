@@ -79,6 +79,8 @@ public:
 
 	void Set_RecipeListRequest(BOOL bList);
 	void Set_HostMsg(CString sMsg);
+
+	void Set_DownStartTime(CString sTime);
 };
 
 extern CHandler g_objHandler;

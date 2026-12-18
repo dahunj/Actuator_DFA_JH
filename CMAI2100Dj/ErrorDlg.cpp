@@ -275,7 +275,6 @@ void CErrorDlg::OnShowWindow(BOOL bShow, UINT nStatus)
 		}
 		else
 		{			
-			gDown.nCurrStatus = eEquipState::DOWN;
 			g_objMesAgent.Set_EquipState(eEquipState::DOWN);	
 			g_objMesAgent.Set_UnitState(eEquipState::DOWN);	
 
@@ -295,9 +294,7 @@ void CErrorDlg::OnShowWindow(BOOL bShow, UINT nStatus)
 		for (int i = 2; i > 0; i--) gData.sAlarmList[i] = gData.sAlarmList[i - 1];
 		gData.sAlarmTime[0].Format("%02d:%02d:%02d", time.wHour, time.wMinute, time.wSecond);
 		gData.sAlarmList[0].Format("[%s] %s", strErrNo, m_strErrMsg);
-
-		gDown.sDownStartTime.Format("%04d%02d%02d%02d%02d%02d", time.wYear, time.wMonth, time.wDay,time.wHour, time.wMinute, time.wSecond);
-			
+					
 		if(!gDown.bDownHappen && gDown.bDownClear)
 		{
 			gDown.nErrorNo = m_nErrNo;

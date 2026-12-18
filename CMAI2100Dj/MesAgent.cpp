@@ -84,7 +84,6 @@ LRESULT CMesAgent::OnClientConnect(WPARAM wConnect, LPARAM lParam)
 	if (!m_bConnected) return 0;
 
 	Set_OperUpdate(gData.sOperID);
-	gDown.nCurrStatus = eEquipState::IDLE;
 	Set_EquipState(eEquipState::IDLE);	//Idle
 	g_objLogFile.Save_MesAgentLog("MesAgent Connected");
 	return 0;
@@ -140,6 +139,7 @@ LRESULT CMesAgent::OnClientReceive(WPARAM wParam, LPARAM lParam)
 
 		if (strCmd == "CONTROL") {
 			if (strOp == "STATE") Get_ControlState(strArg[0]);
+			if (strOp == "DOWNSTART") Get_DownStartTime(strArg[0]);		
 
 		} else if (strCmd == "LOT") {
 			if (strOp == "START")  Get_LotStart(strArg[0], strArg[1], strArg[2], strArg[3], strArg[4]);
@@ -172,6 +172,7 @@ LRESULT CMesAgent::OnClientReceive(WPARAM wParam, LPARAM lParam)
 			if (strOp == "IDLEREASON") Get_IdleReasonCode(strArg[0]);
 			if (strOp == "DOWNACTION") Get_DownActionCode(strArg[0]);
 		}
+		
 	}
 
 	return 0;
@@ -412,6 +413,13 @@ void CMesAgent::Get_DownActionCode(CString sData)
 {
 	g_objCommon.Set_DownActionCboList(sData);
 }
+
+
+void CMesAgent::Get_DownStartTime(CString sData)
+{
+	gDown.sDownStartTime = sData;
+}
+
 
 
 ///////////////////////////////////////////////////////////////////////////////

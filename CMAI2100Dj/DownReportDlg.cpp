@@ -180,18 +180,7 @@ void CDownReportDlg::OnShowWindow(BOOL bShow, UINT nStatus)
 
 		SYSTEMTIME time;
 		GetLocalTime(&time);
-
-
-		if(gDown.nCurrStatus == eEquipState::DOWN)
-		{
-			//pass
-		}
-		else
-		{
-			gDown.nCurrStatus = eEquipState::DOWN;
-			gDown.sDownStartTime.Format("%04d%02d%02d%02d%02d%02d", time.wYear, time.wMonth, time.wDay,time.wHour, time.wMinute, time.wSecond);
-		}
-
+				
 		g_objMesAgent.Set_EquipState(eEquipState::DOWN);	
 		g_objMesAgent.Set_UnitState(eEquipState::DOWN);	
 
@@ -361,7 +350,6 @@ void CDownReportDlg::OnBnClickedBtnReport()
 	if(gDown.bPDT)
 	{		
 		g_objMesAgent.Set_DownActionReport(strActionCode, strActionDetail, gDown.sDownStartTime, gDown.sDownEndTime, 0 , 0, "PDT");
-		gDown.nCurrStatus = eEquipState::IDLE;
 		g_objMesAgent.Set_EquipState(eEquipState::IDLE);	
 		g_objMesAgent.Set_UnitState(eEquipState::IDLE);
 		gDown.bPDT = FALSE;

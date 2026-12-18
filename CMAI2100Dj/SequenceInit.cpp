@@ -419,7 +419,6 @@ BOOL CSequenceInit::Initial_MainRun()
 		g_objSequenceMain.Reset_MainRunCase();
 		g_objSequenceMain.Set_ClearRunData(0);
 
-		gDown.nCurrStatus = eEquipState::IDLE;
 		g_objMesAgent.Set_EquipState(eEquipState::IDLE);
 		g_objMesAgent.Set_UnitState(eEquipState::IDLE);
 

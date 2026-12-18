@@ -75,7 +75,7 @@
 #endif
 
 //****************************************************************************
-#define AJIN_BOARD_USE
+//#define AJIN_BOARD_USE
 #define CARRIER_TYPE_MEM
 //****************************************************************************
 
@@ -510,8 +510,6 @@ typedef struct
 
 	CString			sDownStartTime;
 	CString			sDownEndTime;
-
-	int				nCurrStatus;
 
 } GLOVAL_DOWN;
 

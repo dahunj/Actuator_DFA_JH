@@ -52,6 +52,7 @@ private:
 	void Get_IdleReasonCode(CString sData);
 	void Get_DownActionCode(CString sData);
 
+	void Get_DownStartTime(CString sData);
 
 	void Send_Command(CString sSend);
 

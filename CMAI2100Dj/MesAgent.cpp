@@ -139,7 +139,7 @@ LRESULT CMesAgent::OnClientReceive(WPARAM wParam, LPARAM lParam)
 
 		if (strCmd == "CONTROL") {
 			if (strOp == "STATE") Get_ControlState(strArg[0]);
-			if (strOp == "DOWNSTART") Get_DownStartTime(strArg[0]);		
+			
 
 		} else if (strCmd == "LOT") {
 			if (strOp == "START")  Get_LotStart(strArg[0], strArg[1], strArg[2], strArg[3], strArg[4]);
@@ -147,6 +147,7 @@ LRESULT CMesAgent::OnClientReceive(WPARAM wParam, LPARAM lParam)
 
 		} else if (strCmd == "TIME") {
 			if (strOp == "UPDATE") Get_TimeSync();
+			if (strOp == "DOWNSTART") Get_DownStartTime(strArg[0]);		
 
 		} else if (strCmd == "RECIPE") {
 			if (strOp == "REQUEST") Get_RecipeList(strArg[0]);

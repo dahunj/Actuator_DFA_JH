@@ -418,7 +418,6 @@ BOOL CSequenceInit::Initial_MainRun()
 		// 변수 초기화
 		g_objSequenceMain.Reset_MainRunCase();
 		g_objSequenceMain.Set_ClearRunData(0);
-
 		g_objMesAgent.Set_EquipState(eEquipState::IDLE);
 		g_objMesAgent.Set_UnitState(eEquipState::IDLE);
 

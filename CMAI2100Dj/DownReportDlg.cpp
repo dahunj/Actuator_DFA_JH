@@ -181,8 +181,7 @@ void CDownReportDlg::OnShowWindow(BOOL bShow, UINT nStatus)
 		SYSTEMTIME time;
 		GetLocalTime(&time);
 				
-		g_objMesAgent.Set_EquipState(eEquipState::DOWN);	
-		g_objMesAgent.Set_UnitState(eEquipState::DOWN);	
+		
 
 		CString sTempCat;
 		sTempCat.Format("00004%s", gAlm.sAlmCatMajor);
@@ -240,7 +239,8 @@ void CDownReportDlg::OnShowWindow(BOOL bShow, UINT nStatus)
 		
 		if(gDown.bPDT) 
 		{
-			
+			g_objMesAgent.Set_EquipState(eEquipState::DOWN);	
+			g_objMesAgent.Set_UnitState(eEquipState::DOWN);	
 			strTime.Format("%04d-%02d-%02d %02d:%02d:%02d", time.wYear, time.wMonth, time.wDay, time.wHour, time.wMinute, time.wSecond);            
 		}
 		else

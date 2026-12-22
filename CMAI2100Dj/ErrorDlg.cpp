@@ -272,6 +272,14 @@ void CErrorDlg::OnShowWindow(BOOL bShow, UINT nStatus)
 		if(gDown.bDownHappen && !gDown.bDownClear)
 		{
 			//pass
+			gDown.strErrMsg = m_strErrMsg;
+
+			strCat = INI.Get_String("CAT_ID_MATCH", strErrNo, "");
+			AfxExtractSubString(gAlm.sAlmCatMajor, strCat, 0, '-');
+			AfxExtractSubString(gAlm.sAlmCatMiddle, strCat, 1, '-');
+
+			strMajorNo.Format("CAT_TYPE_%s", gAlm.sAlmCatMajor);
+			strCatMsg = INI.Get_String(strMajorNo, gAlm.sAlmCatMiddle, "");
 		}
 		else
 		{			

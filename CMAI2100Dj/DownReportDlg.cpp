@@ -176,13 +176,15 @@ void CDownReportDlg::OnShowWindow(BOOL bShow, UINT nStatus)
 
 	if (bShow) 
 	{
+		if(gDown.bDownHappen && !gDown.bDownClear)
+		{
+			AfxMessageBox("Already Down, Please Clear Error Status.");
+		}
 		g_objLogFile.Save_HandlerLog("[Down Report] Down Report Show");
 
 		SYSTEMTIME time;
 		GetLocalTime(&time);
 				
-		
-
 		CString sTempCat;
 		sTempCat.Format("00004%s", gAlm.sAlmCatMajor);
 
@@ -232,9 +234,7 @@ void CDownReportDlg::OnShowWindow(BOOL bShow, UINT nStatus)
 
 		nIndex = m_cboDownReason.FindStringExact(-1, strCatMsg);
 		m_cboDownReason.SetCurSel(nIndex);
-
-
-		
+				
 		CString strTime;
 		
 		if(gDown.bPDT) 

@@ -184,12 +184,7 @@ void CDownReportDlg::OnShowWindow(BOOL bShow, UINT nStatus)
 
 		SYSTEMTIME time;
 		GetLocalTime(&time);
-				
-		CString sTempCat;
-		sTempCat.Format("00004%s", gAlm.sAlmCatMajor);
-
-		if(gDown.bPDT) m_stcAlmCatNo.SetWindowText("0000000");
-		else m_stcAlmCatNo.SetWindowText(sTempCat);
+			
 		m_edtActionDetail.SetWindowText("");
 
 		CString strErrPick, strMiddle, strMiddleMsg;
@@ -201,8 +196,7 @@ void CDownReportDlg::OnShowWindow(BOOL bShow, UINT nStatus)
 			AfxMessageBox("ErrorList.ini File Not Found!!!");
 			return;
 		}
-
-		
+				
 		////////////////////// Down Action 
 		int nIndex = 0;
 		gAlm.sAlmCatMajor.Empty();
@@ -236,15 +230,19 @@ void CDownReportDlg::OnShowWindow(BOOL bShow, UINT nStatus)
 		m_cboDownReason.SetCurSel(nIndex);
 				
 		CString strTime;
-		
+		CString sTempCat;
+		sTempCat.Format("00004%s", gAlm.sAlmCatMajor);			
+
 		if(gDown.bPDT) 
 		{
+			m_stcAlmCatNo.SetWindowText("0000000");
 			g_objMesAgent.Set_EquipState(eEquipState::DOWN);	
 			g_objMesAgent.Set_UnitState(eEquipState::DOWN);	
 			strTime.Format("%04d-%02d-%02d %02d:%02d:%02d", time.wYear, time.wMonth, time.wDay, time.wHour, time.wMinute, time.wSecond);            
 		}
 		else
 		{
+			m_stcAlmCatNo.SetWindowText(sTempCat);
 			strTime.Format("%04d-%02d-%02d %s", time.wYear, time.wMonth, time.wDay, gData.sAlarmTime[0]);            
 		}				
 		m_stcAlmTime.SetWindowText(strTime);		

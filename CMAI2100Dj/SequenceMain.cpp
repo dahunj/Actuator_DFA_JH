@@ -4093,7 +4093,7 @@ BOOL CSequenceMain::Run_Transfer2()
 
 	case 1:
 			g_objCommon.Move_Position(AX_TRANSFER_Z2, 0);
-			m_nTransfer2Case++; m_tTransfer2Loop.Set_LoopTime(10000);
+			m_nTransfer2Case++; m_tTransfer2Loop.Set_LoopTime(5000);
 		break;
 	case 2:
 		if (g_objCommon.Check_Position(AX_TRANSFER_Z2, 0)) {
@@ -4105,7 +4105,7 @@ BOOL CSequenceMain::Run_Transfer2()
 	case 3:
 		if (m_pDX03->iTransferRGrab1Open && !m_pDX03->iTransferRGrab1Close) {
 			if (m_pDX03->iTransferRGrab2Open && !m_pDX03->iTransferRGrab2Close) {
-				m_nTransfer2Case++; m_tTransfer2Loop.Set_LoopTime(10000);
+				//m_nTransfer2Case++; m_tTransfer2Loop.Set_LoopTime(10000);
 			}
 		}
 		break;

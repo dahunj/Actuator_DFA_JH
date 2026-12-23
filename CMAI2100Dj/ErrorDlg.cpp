@@ -263,9 +263,7 @@ void CErrorDlg::OnShowWindow(BOOL bShow, UINT nStatus)
 
 
 		int nIndex = 0;
-		gAlm.sAlmCatMajor.Empty();
-		gAlm.sAlmCatMiddle.Empty();
-
+		
 		CString strCat, strTemp;
 		CString strCatMsg, strMajorNo;
 
@@ -275,6 +273,9 @@ void CErrorDlg::OnShowWindow(BOOL bShow, UINT nStatus)
 		}
 		else
 		{			
+			gAlm.sAlmCatMajor.Empty();
+			gAlm.sAlmCatMiddle.Empty();
+
 			g_objMesAgent.Set_EquipState(eEquipState::DOWN);	
 			g_objMesAgent.Set_UnitState(eEquipState::DOWN);	
 

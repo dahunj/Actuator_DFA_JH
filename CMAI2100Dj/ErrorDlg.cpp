@@ -270,12 +270,11 @@ void CErrorDlg::OnShowWindow(BOOL bShow, UINT nStatus)
 		if(gDown.bDownHappen && !gDown.bDownClear)
 		{
 			//pass
-			gAlm.sAlmCatMajor.Empty();
-			gAlm.sAlmCatMiddle.Empty();
 		}
 		else
 		{			
-			
+			gAlm.sAlmCatMajor.Empty();
+			gAlm.sAlmCatMiddle.Empty();
 
 			g_objMesAgent.Set_EquipState(eEquipState::DOWN);	
 			g_objMesAgent.Set_UnitState(eEquipState::DOWN);	

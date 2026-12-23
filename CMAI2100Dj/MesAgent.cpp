@@ -434,11 +434,18 @@ void CMesAgent::Set_EquipState(int nFlag)
 	Send_Command(strSend);
 }
 
-void CMesAgent::Set_ErrorUpdate(int nFlag, CString sErrNo, CString sErrCat)
+BOOL CMesAgent::IsValidAlmCat(const CString& cat)
+{
+	return cat.GetLength() == 2 && cat[0] >= '0' && cat[0] <= '9'
+		&& cat[1] >= '0' && cat[1] <= '9' && cat != "00";
+}
+
+BOOL CMesAgent::Set_ErrorUpdate(int nFlag, CString sErrNo, CString sErrCat)
 {
 	CString strSend;
+	if (!IsValidAlmCat(sErrCat)) return FALSE;
 	strSend.Format("ERROR,UPDATE,%d,%s,%s", nFlag, sErrNo, sErrCat);
-	Send_Command(strSend);
+	return Send_Command(strSend);
 }
 
 void CMesAgent::Set_ControlState(int nFlag, CString sOperId)
@@ -503,11 +510,17 @@ void CMesAgent::Set_ModeChanged(int nMode)
 	Send_Command(strSend);
 }
 
-void CMesAgent::Set_DownActionReport(CString sActionCode, CString sActionDetail, CString sStartTime, CString sEndTime, int nErrNo, int nErrCat, CString sErrMsg)
+BOOL CMesAgent::Set_DownActionReport(CString sActionCode, CString sActionDetail, CString sStartTime, CString sEndTime, int nErrNo, int nErrCat, CString sErrMsg)
 {
 	CString strSend;
+	const BOOL isPDT = nErrNo == 0 && nErrCat == 0 && sErrMsg == "PDT";
+	if (!isPDT && (nErrCat < 1 || nErrCat > 99))
+	{
+		g_objLogFile.Save_HandlerLog("[DOWN REPORT] Invalid alarm category");
+		return FALSE;
+	}
 	strSend.Format("DOWN,REPORT,%s,%s,%s,%s,%d,%d,%s", sActionCode, sActionDetail, sStartTime, sEndTime, nErrNo, nErrCat, sErrMsg);
-	Send_Command(strSend);
+	return Send_Command(strSend);
 }
 
 
@@ -781,7 +794,7 @@ void CMesAgent::Set_CarrierIDReport(CString sType, CString sMGZID, CString sCarr
 
 ///////////////////////////////////////////////////////////////////////////////
 
-void CMesAgent::Send_Command(CString sSend)
+BOOL CMesAgent::Send_Command(CString sSend)
 {	
 	CString strSendSocket, strLog;
 
@@ -789,11 +802,11 @@ void CMesAgent::Send_Command(CString sSend)
 
 
 #ifdef AJIN_BOARD_USE
-		if (!pEquipData->bUseMES) return;
-		if (!m_bConnected) return;
+		if (!pEquipData->bUseMES) return FALSE;
+		if (!m_bConnected) return FALSE;
 
 		if (sSend.Left(11) != "OPER,UPDATE" && sSend.Left(7) != "CONTROL" && sSend.Left(9) != "LOT,ABORT") {
-			if (!m_bHostOnline) return;
+			if (!m_bHostOnline) return FALSE;
 		}	
 #endif
 	strSendSocket.Format("@%s\n", sSend);
@@ -802,12 +815,13 @@ void CMesAgent::Send_Command(CString sSend)
 	int nLength = strSendSocket.GetLength();
 	memcpy(chSend, (LPSTR)(LPCSTR)strSendSocket, nLength);
 
-	if (!m_Client.Write_Socket((BYTE*)chSend, nLength)) return;
+	if (!m_Client.Write_Socket((BYTE*)chSend, nLength)) return FALSE;
 
 	// Host Log ////////////////////////////////////////////
 	strLog.Format("[->] : %s", sSend);
 	g_objLogFile.Save_MesAgentLog(strLog);
 	///////////////////////////////////////////////////////
+	return TRUE;
 }
 
 ///////////////////////////////////////////////////////////////////////////////

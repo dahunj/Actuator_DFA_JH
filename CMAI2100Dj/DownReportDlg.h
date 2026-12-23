@@ -39,8 +39,6 @@ protected:
 	afx_msg void OnShowWindow(BOOL bShow, UINT nStatus);
 	afx_msg void OnTimer(UINT_PTR nIDEvent);
 
-private:
-	map<CString, CString> m_mssDownAction;
 public:
 	BOOL		m_bStart;
 	DWORD		m_dwStartTime;

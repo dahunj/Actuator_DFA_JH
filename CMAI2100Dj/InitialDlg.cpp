@@ -146,7 +146,8 @@ void CInitialDlg::OnTimer(UINT_PTR nIDEvent)
 
 					//Down Report Show 				
 					int nTerm = (int)(GetTickCount() - gDown.dwDownStartTick);
-					if (nTerm > pEquipData->nDownActionTime * 1000 && !g_dlgDownReport.IsWindowVisible() 
+					if ((nTerm > pEquipData->nDownActionTime * 1000 || !CMesAgent::IsValidAlmCat(gAlm.sAlmCatMajor))
+						&& !g_dlgDownReport.IsWindowVisible()
 						&& gDown.bDownHappen && !gDown.bDownClear)
 					{
 						if(g_objMesAgent.Is_Connected() && g_objMesAgent.Is_HostOnline())
@@ -169,7 +170,7 @@ void CInitialDlg::OnTimer(UINT_PTR nIDEvent)
 
 						
 					}
-					else if(gDown.bDownHappen) // 시간이 지나지 않아도 Report 는 할수 있게 해달라는 요청 
+					else if(gDown.bDownHappen && !g_dlgDownReport.IsWindowVisible() && CMesAgent::IsValidAlmCat(gAlm.sAlmCatMajor)) // 시간이 지나지 않아도 Report 는 할수 있게 해달라는 요청
 					{
 						if(g_objMesAgent.Is_Connected() && g_objMesAgent.Is_HostOnline())
 						{

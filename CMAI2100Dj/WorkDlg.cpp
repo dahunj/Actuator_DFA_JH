@@ -272,7 +272,8 @@ void CWorkDlg::OnTimer(UINT_PTR nIDEvent)
 				{
 					//Down Report Show 				
 					int nTerm = (int)(GetTickCount() - gDown.dwDownStartTick);
-					if (nTerm > pEquipData->nDownActionTime * 1000 && !g_dlgDownReport.IsWindowVisible() 
+					if ((nTerm > pEquipData->nDownActionTime * 1000 || !CMesAgent::IsValidAlmCat(gAlm.sAlmCatMajor))
+						&& !g_dlgDownReport.IsWindowVisible()
 						&& gDown.bDownHappen && !gDown.bDownClear)
 					{						
 							g_dlgDownReport.m_bStart = TRUE;					
@@ -294,14 +295,16 @@ void CWorkDlg::OnTimer(UINT_PTR nIDEvent)
 								g_objCommon.DoEvents();
 							} 									
 					}
-					else if(gDown.bDownHappen)  // 시간이 지나지 않아도 Report 는 할수 있게 해달라는 요청 
+					else if(gDown.bDownHappen && !g_dlgDownReport.IsWindowVisible() && CMesAgent::IsValidAlmCat(gAlm.sAlmCatMajor))  // 시간이 지나지 않아도 Report 는 할수 있게 해달라는 요청
 					{
 						CTime CurTime = CTime::GetCurrentTime();                     
 						gDown.sDownEndTime.Format("%04d%02d%02d%02d%02d%02d", CurTime.GetYear(), CurTime.GetMonth(), CurTime.GetDay(), CurTime.GetHour(), CurTime.GetMinute(), CurTime.GetSecond());
-						g_objMesAgent.Set_DownActionReport("", "", gDown.sDownStartTime, gDown.sDownEndTime, gDown.nErrorNo , atoi(gAlm.sAlmCatMajor), gDown.strErrMsg);
-						g_objMesAgent.Set_ErrorUpdate(0, gDown.strErrNo, gAlm.sAlmCatMajor);
-						gDown.bDownHappen = FALSE;
-						gDown.bDownClear = TRUE;										
+						if (g_objMesAgent.Set_DownActionReport("", "", gDown.sDownStartTime, gDown.sDownEndTime, gDown.nErrorNo , atoi(gAlm.sAlmCatMajor), gDown.strErrMsg))
+						{
+							g_objMesAgent.Set_ErrorUpdate(0, gDown.strErrNo, gAlm.sAlmCatMajor);
+							gDown.bDownHappen = FALSE;
+							gDown.bDownClear = TRUE;
+						}
 					}					
 				}	
 				m_bAutoRunning = TRUE;

@@ -54,7 +54,7 @@ private:
 
 	void Get_DownStartTime(CString sData);
 
-	void Send_Command(CString sSend);
+	BOOL Send_Command(CString sSend);
 
 public:
 	void Initialize();
@@ -67,7 +67,7 @@ public:
 	void Set_OperUpdate(CString sOperId);				// Operator ID 변경시 보고
 	void Set_ControlState(int nFlag, CString sOperId);	// 1:Onine, 2:Offline
 	void Set_EquipState(int nFlag);	// 1 = RUN, 2 = IDLE, 3 = DOWN, 4 = IDLE STARVED, 5 = IDLE BLOCKED
-	void Set_ErrorUpdate(int nFlag, CString sErrNo, CString sErrCat);	// 0:해제, 1:발생
+	BOOL Set_ErrorUpdate(int nFlag, CString sErrNo, CString sErrCat);	// 0:해제, 1:발생
 	void Set_RecipeList(int nFlag);						// 0:All, 1:Current Recipe
 	void Set_IdleReport(CString sOperId, CString sSTime, CString sETime, CString sCode, CString sText, CString sType);	//1:Start, 2:End, 3: Auto 
 
@@ -78,7 +78,8 @@ public:
 	void Set_CmEnd(int nType, int nPortNo, int nTrayNo, int nCmNo, int nOut, CString sCarID, int nRosInfo, int nNGType=0);
 
 	void Set_UnitMaterialCount(int nMDCount, int nPortNo, int nInputCnt, int nOk, int nNG);
-	void Set_DownActionReport(CString sActionCode, CString sActionDetail, CString sStartTime, CString sEndTime, int nErrNo, int nErrCat, CString sErrMsg);
+	static BOOL IsValidAlmCat(const CString& cat);
+	BOOL Set_DownActionReport(CString sActionCode, CString sActionDetail, CString sStartTime, CString sEndTime, int nErrNo, int nErrCat, CString sErrMsg);
 	void Set_UnitProcessingTimeReport(CString sLotID, CString sProcessID, CString sModelID, CString sRecipe, CString sTactTime, CString sCycleTime);
 
 	void Set_LotStart(CString sLotId, CString sMGZId, int nSlot, CString sTrayID, CString sRecipe);

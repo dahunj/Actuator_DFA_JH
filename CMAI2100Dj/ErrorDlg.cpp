@@ -300,7 +300,16 @@ void CErrorDlg::OnShowWindow(BOOL bShow, UINT nStatus)
 		{
 			gDown.nErrorNo = m_nErrNo;
 			gDown.strErrNo.Format("%04d", m_nErrNo);
-			g_objMesAgent.Set_ErrorUpdate(1, gDown.strErrNo, gAlm.sAlmCatMajor);
+			if (!CMesAgent::IsValidAlmCat(gAlm.sAlmCatMajor))
+			{
+				strLog.Format("[DOWN REPORT] Invalid CAT_ID_MATCH %s=[%s], manual selection required",
+					(LPCSTR)strErrNo, (LPCSTR)strCat);
+				g_objLogFile.Save_HandlerLog(strLog);
+				gAlm.sAlmCatMajor.Empty();
+				gAlm.sAlmCatMiddle.Empty();
+			}
+			else
+				g_objMesAgent.Set_ErrorUpdate(1, gDown.strErrNo, gAlm.sAlmCatMajor);
 		}		
 			
 		Set_SPCError(m_nErrNo, m_strErrMsg);

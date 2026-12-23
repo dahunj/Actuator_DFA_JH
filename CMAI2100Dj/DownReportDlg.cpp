@@ -202,39 +202,26 @@ void CDownReportDlg::OnShowWindow(BOOL bShow, UINT nStatus)
 
 		
 		////////////////////// Down Action 
-		int nIndex = 0;
-		gAlm.sAlmCatMajor.Empty();
-		gAlm.sAlmCatMiddle.Empty();
-
-		CString strCat, strTemp;
-		strCat = INI.Get_String("CAT_ID_MATCH", gDown.strErrNo, "");
-		AfxExtractSubString(gAlm.sAlmCatMajor, strCat, 0, '-');
-		AfxExtractSubString(gAlm.sAlmCatMiddle, strCat, 1, '-');
-
-		for (std::map<CString, CString>::const_iterator it = m_mssDownAction.begin();
-			it != m_mssDownAction.end();
-			++it)
+		// Keep the category captured at alarm onset, including a pending manual selection.
+		m_cboDownReasonCat.SetCurSel(-1);
+		m_cboDownReason.SetCurSel(-1);
+		if (CMesAgent::IsValidAlmCat(gAlm.sAlmCatMajor))
 		{
-			const CString& strKey   = it->first;
-			const CString& strValue = it->second;
-
-			strTemp = strKey.Right(2);			
-			if (strTemp == gAlm.sAlmCatMajor)
+			for (int k = 0; k < m_cboDownReasonCat.GetCount(); ++k)
 			{
-				nIndex = m_cboDownReasonCat.FindStringExact(-1, strValue);
-				m_cboDownReasonCat.SetCurSel(nIndex);
+				if (m_cboDownReasonCat.GetItemData(k) == (DWORD_PTR)atoi(gAlm.sAlmCatMajor))
+				{
+					m_cboDownReasonCat.SetCurSel(k);
+					break;
+				}
 			}
+			CString section = "CAT_TYPE_" + gAlm.sAlmCatMajor;
+			CString reason = INI.Get_String(section, gAlm.sAlmCatMiddle, "");
+			m_cboDownReason.SetCurSel(m_cboDownReason.FindStringExact(-1, reason));
 		}
+		else if (!gDown.bPDT)
+			m_stcAlmCatNo.SetWindowText("Select category");
 
-		CString strCatMsg, strMajorNo;
-		strMajorNo.Format("CAT_TYPE_%s", gAlm.sAlmCatMajor);
-		strCatMsg = INI.Get_String(strMajorNo, gAlm.sAlmCatMiddle, "");
-
-		nIndex = m_cboDownReason.FindStringExact(-1, strCatMsg);
-		m_cboDownReason.SetCurSel(nIndex);
-
-
-		
 		CString strTime;
 		
 		if(gDown.bPDT) 
@@ -251,8 +238,6 @@ void CDownReportDlg::OnShowWindow(BOOL bShow, UINT nStatus)
 	} 
 	else
 	{
-		gDown.bDownHappen = FALSE;
-		gDown.bDownClear = TRUE;
 		KillTimer(0);
 	}
 
@@ -279,7 +264,12 @@ void CDownReportDlg::OnBnClickedBtnReport()
 		m_cboDownReasonCat.GetLBText(nIndex, strReasonCat);
 	}
 
-	gAlm.sAlmCatMajor.Format("%02d", nIndex+1);
+	const int category = nIndex == CB_ERR ? 0 : (int)m_cboDownReasonCat.GetItemData(nIndex);
+	if (!gDown.bPDT && (category < 1 || category > 99))
+	{
+		AfxMessageBox("Select a valid Down Reason Category.");
+		return;
+	}
 
 	if (!strReasonCat.IsEmpty())
 	{
@@ -349,15 +339,36 @@ void CDownReportDlg::OnBnClickedBtnReport()
 	
 	if(gDown.bPDT)
 	{		
-		g_objMesAgent.Set_DownActionReport(strActionCode, strActionDetail, gDown.sDownStartTime, gDown.sDownEndTime, 0 , 0, "PDT");
+		if (!g_objMesAgent.Set_DownActionReport(strActionCode, strActionDetail, gDown.sDownStartTime, gDown.sDownEndTime, 0, 0, "PDT"))
+		{
+			AfxMessageBox("PDT report failed. Check MES connection and retry.");
+			return;
+		}
 		g_objMesAgent.Set_EquipState(eEquipState::IDLE);	
 		g_objMesAgent.Set_UnitState(eEquipState::IDLE);
 		gDown.bPDT = FALSE;
 	}		
 	else
 	{
-		g_objMesAgent.Set_ErrorUpdate(0, gDown.strErrNo, gAlm.sAlmCatMajor);
-		g_objMesAgent.Set_DownActionReport(strActionCode, strActionDetail, gDown.sDownStartTime, gDown.sDownEndTime, gDown.nErrorNo , atoi(gAlm.sAlmCatMajor), gDown.strErrMsg);		
+		CString selected;
+		selected.Format("%02d", category);
+		if (!CMesAgent::IsValidAlmCat(gAlm.sAlmCatMajor))
+		{
+			if (!g_objMesAgent.Set_ErrorUpdate(1, gDown.strErrNo, selected))
+			{
+				AfxMessageBox("Alarm update failed. Check MES connection and retry.");
+				return;
+			}
+			gAlm.sAlmCatMajor = selected;
+		}
+		if (!g_objMesAgent.Set_ErrorUpdate(0, gDown.strErrNo, selected) ||
+			!g_objMesAgent.Set_DownActionReport(strActionCode, strActionDetail, gDown.sDownStartTime,
+				gDown.sDownEndTime, gDown.nErrorNo, category, gDown.strErrMsg))
+		{
+			AfxMessageBox("Down report failed. Check MES connection and retry.");
+			return;
+		}
+		gAlm.sAlmCatMajor = selected;
 	}	
 	gDown.bDownHappen = FALSE;
 	gDown.bDownClear = TRUE;
@@ -400,10 +411,12 @@ void CDownReportDlg::Set_DownActionCboList(CString sData)
 		bCode = AfxExtractSubString(sCode, sData, i, '|');
 		bText = AfxExtractSubString(sText, sData, j, '|');
 
-		if(!bCode) break;
+		if (!bCode || !bText) break;
 
-		m_cboDownReasonCat.AddString(sText);		
-		m_mssDownAction.insert(make_pair(sCode, sText));
+		CString major = sCode.Right(2);
+		int index = m_cboDownReasonCat.AddString(sText);
+		if (index >= 0 && CMesAgent::IsValidAlmCat(major))
+			m_cboDownReasonCat.SetItemData(index, atoi(major));
 		i += 2; j += 2;		
 	}		
 }
